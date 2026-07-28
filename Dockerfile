@@ -1,6 +1,12 @@
 FROM php:8.2-apache
 
-# Extensiones necesarias (mysqli/pdo_mysql para la BD, gd por si acaso)
+# Dependencias del sistema necesarias para compilar la extensión zip
+RUN apt-get update && apt-get install -y \
+    libzip-dev \
+    unzip \
+    && docker-php-ext-install zip
+
+# Extensiones necesarias (mysqli/pdo_mysql para la BD, zip para composer)
 RUN docker-php-ext-install mysqli pdo pdo_mysql
 
 # Habilitar mod_rewrite (por si usas USE_URLREWRITE)

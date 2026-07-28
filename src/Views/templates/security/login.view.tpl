@@ -37,7 +37,10 @@
         <button class="btn-primary" id="btnLogin" type="submit">Iniciar sesión</button>
       </div>
 
-      <p class="note">Si no tiene una cuenta o si olvidó su contraseña, póngase en contacto con administración.</p>
+     <p class="note">
+        <a href="index.php?page=Sec_Olvido">¿Olvidó su contraseña?</a>
+      </p>
+      <p class="note">Si no tiene una cuenta, póngase en contacto con administración.</p>
     </form>
   </div>
 
