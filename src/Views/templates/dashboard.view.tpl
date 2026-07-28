@@ -630,6 +630,9 @@
         <a href="index.php?page=PacientesController&action=index">Mis pacientes</a>
         {{endif canManagePacientes}}
         <a href="index.php?page=Security_Perfil">Mi perfil</a>
+        {{if canManageInventario}}
+        <a href="index.php?page=InventarioController&action=index">Inventario</a>
+        {{endif canManageInventario}}
       </div>
     </div>
     <div style="display:grid;place-items:center;">
