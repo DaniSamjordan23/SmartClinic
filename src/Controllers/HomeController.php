@@ -31,6 +31,7 @@ class HomeController extends PrivateController
         $userId = Security::getUserId();
         $canManageMedicos = Security::isAuthorized($userId, 'MedicosController', 'CTR');
         $canManagePacientes = Security::isAuthorized($userId, 'PacientesController', 'CTR');
+        $canManageInventario = Security::isAuthorized($userId, 'InventarioController', 'CTR');
         $citasPorFecha = [];
         $hoy = date('Y-m-d');
         $citasHoy = 0;
@@ -95,6 +96,7 @@ class HomeController extends PrivateController
             'citas' => array_slice($citas, 0, 5),
             'canManageMedicos' => $canManageMedicos,
             'canManagePacientes' => $canManagePacientes,
+            'canManageInventario' => $canManageInventario,
             'canSchedule' => Security::isLogged() && !$canManageMedicos,
             'citasPorFecha' => $citasPorFecha,
             'cal_mes' => $mesActual,
