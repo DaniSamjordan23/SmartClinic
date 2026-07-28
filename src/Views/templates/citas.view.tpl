@@ -67,8 +67,11 @@
                         <a href="index.php?page=CitasController&action=edit&id={{id}}" style="background:#0260CB; color:white; padding:8px 12px; border-radius:8px; text-decoration:none; margin-right:5px;">
                             Editar
                         </a>
-                        <a href="index.php?page=CitasController&action=delete&id={{id}}" onclick="return confirm('¿Cancelar esta cita?')" style="background:#D63031; color:white; padding:8px 12px; border-radius:8px; text-decoration:none;">
+                        <a href="index.php?page=CitasController&action=delete&id={{id}}" onclick="return confirm('¿Cancelar esta cita?')" style="background:#D63031; color:white; padding:8px 12px; border-radius:8px; text-decoration:none; margin-right:5px;">
                             Cancelar
+                        </a>
+                        <a href="index.php?page=AtencionController&action=create&cita_id={{id}}" style="background:#16A34A; color:white; padding:8px 12px; border-radius:8px; text-decoration:none; display:inline-block; margin-top:6px;">
+                            Completar cita
                         </a>
                         {{endif ~showCrudActions}}
 
