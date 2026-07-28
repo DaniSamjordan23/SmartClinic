@@ -4,9 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const error = document.getElementById('alertError');
   const faqItems = document.querySelectorAll('.faq-item');
 
-  // Límites de longitud por campo
   const LIMITS = { nombre: 100, email: 254, asunto: 100, mensaje: 1000 };
-  // Validación de formato de correo (misma idea que el servidor)
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
   faqItems.forEach((item) => {
@@ -17,6 +15,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (!form) return;
 
+  const btnSubmit = document.getElementById('btnSubmit');
+
   const showError = (msg) => {
     if (error) {
       error.textContent = '⚠️ ' + msg;
@@ -25,7 +25,15 @@ document.addEventListener('DOMContentLoaded', () => {
     if (success) success.style.display = 'none';
   };
 
-  form.addEventListener('submit', (event) => {
+  const showSuccess = (msg) => {
+    if (success) {
+      success.textContent = '✅ ' + msg;
+      success.style.display = 'block';
+    }
+    if (error) error.style.display = 'none';
+  };
+
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
 
     const getVal = (name) => {
@@ -38,13 +46,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const asunto = getVal('asunto');
     const mensaje = getVal('mensaje');
 
-    // 1) Campos obligatorios
     if (nombre === '' || email === '' || asunto === '' || mensaje === '') {
       showError('Por favor completa todos los campos requeridos.');
       return;
     }
 
-    // 2) Límites de longitud
     if (nombre.length > LIMITS.nombre) {
       showError('El nombre no puede superar los ' + LIMITS.nombre + ' caracteres.');
       return;
@@ -58,15 +64,32 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    // 3) Formato de correo válido
     if (!EMAIL_RE.test(email)) {
       showError('Ingresa un correo electrónico válido (ej: nombre@correo.com).');
       return;
     }
 
-    // Todo correcto
-    if (success) success.style.display = 'block';
-    if (error) error.style.display = 'none';
-    form.reset();
+    if (btnSubmit) btnSubmit.disabled = true;
+
+    try {
+      const response = await fetch('index.php?page=Contacto', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ nombre, email, asunto, mensaje }).toString(),
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        showSuccess(data.message || '¡Mensaje enviado correctamente! Te contactaremos pronto.');
+        form.reset();
+      } else {
+        showError(data.message || 'No se pudo enviar el mensaje. Intenta nuevamente.');
+      }
+    } catch (err) {
+      showError('No se pudo enviar el mensaje. Verifica tu conexión e intenta nuevamente.');
+    } finally {
+      if (btnSubmit) btnSubmit.disabled = false;
+    }
   });
 });
