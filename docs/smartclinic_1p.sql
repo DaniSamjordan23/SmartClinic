@@ -88,6 +88,16 @@ CREATE TABLE IF NOT EXISTS medico (
     FOREIGN KEY (especialidad_id) REFERENCES especialidad (id) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_general_ci;
 
+CREATE TABLE IF NOT EXISTS mensaje_contacto (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    email VARCHAR(254) NOT NULL,
+    asunto VARCHAR(100) NOT NULL,
+    mensaje VARCHAR(1000) NOT NULL,
+    leido TINYINT(1) NOT NULL DEFAULT 0,
+    fecha_creacion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_general_ci;
+
 CREATE TABLE IF NOT EXISTS cita (
     id INT AUTO_INCREMENT PRIMARY KEY,
     paciente_id INT NOT NULL,
@@ -299,7 +309,9 @@ VALUES (
         '2099-12-31 23:59:59'
     ),
     (17, 16, 1, 'ACT', CURRENT_TIMESTAMP, '2099-12-31 23:59:59'),
-    (18, 17, 1, 'ACT', CURRENT_TIMESTAMP, '2099-12-31 23:59:59');
+    (18, 17, 1, 'ACT', CURRENT_TIMESTAMP, '2099-12-31 23:59:59'),
+    (19, 18, 1, 'ACT', CURRENT_TIMESTAMP, '2099-12-31 23:59:59'),
+    (20, 19, 1, 'ACT', CURRENT_TIMESTAMP, '2099-12-31 23:59:59');
 
 INSERT IGNORE INTO
     funciones (funcionId, funcionNombre, funcionDescripcion, funcionStatus)
@@ -313,7 +325,9 @@ VALUES
     (14, 'PacientesController', 'Controlador CRUD Pacientes', 'ACT'),
     (15, 'CitasController', 'Controlador CRUD Citas', 'ACT'),
     (16, 'Menu_Users', 'Acceso al menú Usuarios', 'ACT'),
-    (17, 'Menu_Roles', 'Acceso al menú Roles', 'ACT');
+    (17, 'Menu_Roles', 'Acceso al menú Roles', 'ACT'),
+    (18, 'Menu_Mensajes', 'Acceso al menú de Mensajes de contacto', 'ACT'),
+    (19, 'MensajesController', 'Controlador de mensajes de contacto', 'ACT');
 
 INSERT IGNORE INTO
     funciones_roles (funcionRolId, funcionId, rolId, frStatus, frFechaInicio, frFechaFin)
