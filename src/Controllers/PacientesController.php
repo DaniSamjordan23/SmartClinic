@@ -56,11 +56,32 @@ class PacientesController extends PublicController
                     strpos(strtolower($item["direccion"] ?? ""), $searchLower) !== false;
             });
         }
+$this->viewData["pacientes"] = array_values($pacientes);
+$this->viewData["showCrudActions"] = $showCrudActions;
+$this->viewData["searchValue"] = $search;
+$this->viewData["success"] = "";
+$this->viewData["error"] = "";
 
-        $this->viewData["pacientes"] = array_values($pacientes);
-        $this->viewData["showCrudActions"] = $showCrudActions;
-        $this->viewData["searchValue"] = $search;
-        Renderer::render("pacientes", $this->viewData);
+$status = trim(strval($_GET["status"] ?? ""));
+
+if ($status === "creado") {
+    $this->viewData["success"] =
+        "El paciente fue registrado correctamente.";
+} elseif ($status === "actualizado") {
+    $this->viewData["success"] =
+        "El paciente fue actualizado correctamente.";
+} elseif ($status === "eliminado") {
+    $this->viewData["success"] =
+        "El paciente fue eliminado correctamente.";
+} elseif ($status === "no_encontrado") {
+    $this->viewData["error"] =
+        "El paciente que intentas eliminar no existe.";
+} elseif ($status === "error_eliminar") {
+    $this->viewData["error"] =
+        "No fue posible eliminar el paciente. Puede tener citas registradas.";
+}
+
+Renderer::render("pacientes", $this->viewData);
     }
 
     /**
@@ -165,7 +186,9 @@ class PacientesController extends PublicController
                 $direccion
             );
 
-            Site::redirectTo("index.php?page=PacientesController&action=index");
+            Site::redirectTo(
+                "index.php?page=PacientesController&action=index&status=creado"
+);
             exit;
         }
 
@@ -254,7 +277,9 @@ class PacientesController extends PublicController
                 $direccion
             );
 
-            Site::redirectTo("index.php?page=PacientesController&action=index");
+            Site::redirectTo(
+                "index.php?page=PacientesController&action=index&status=actualizado"
+);
             exit;
         }
 
@@ -267,16 +292,46 @@ class PacientesController extends PublicController
     }
 
     private function delete(): void
-    {
-        $this->authorizeCrud();
+{
+    $this->authorizeCrud();
 
-        $id = intval($_GET["id"] ?? 0);
+    $id = \Utilities\Validators::sanitizeId(
+        $_GET["id"] ?? 0
+    );
 
-        if ($id > 0) {
-            DaoPacientes::deletePaciente($id);
-        }
-
-        Site::redirectTo("index.php?page=PacientesController&action=index");
+    if ($id === null || $id <= 0) {
+        Site::redirectTo(
+            "index.php?page=PacientesController&action=index&status=no_encontrado"
+        );
         exit;
+    }
+
+    $paciente = DaoPacientes::getPacienteById($id);
+
+    if (!$paciente) {
+        Site::redirectTo(
+            "index.php?page=PacientesController&action=index&status=no_encontrado"
+        );
+        exit;
+    }
+
+    try {
+        DaoPacientes::deletePaciente($id);
+
+        Site::redirectTo(
+            "index.php?page=PacientesController&action=index&status=eliminado"
+        );
+        exit;
+    } catch (\Throwable $error) {
+        error_log(
+            "Error al eliminar paciente ID {$id}: " .
+            $error->getMessage()
+        );
+
+        Site::redirectTo(
+            "index.php?page=PacientesController&action=index&status=error_eliminar"
+        );
+        exit;
+    }
     }
 }
