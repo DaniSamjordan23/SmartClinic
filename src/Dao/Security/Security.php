@@ -209,6 +209,43 @@ class Security extends \Dao\Table
         );
     }
 
+
+
+
+// =============================
+    // UPDATEUSUARIOPASSWORD
+    // =============================
+    static public function updateUsuarioPassword($usercod, $newPassword)
+    {
+        // Actualiza contraseña con hash nuevo
+        $hashedPassword = self::_hashPassword($newPassword);
+        $sqlstr = "UPDATE `usuario` SET `userpswd` = :userpswd WHERE `usercod` = :usercod;";
+        $params = array(
+            "userpswd" => $hashedPassword,
+            "usercod" => $usercod
+        );
+
+        return self::executeNonQuery($sqlstr, $params);
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // =============================
     // _USUARIOSTRUCT
     // =============================

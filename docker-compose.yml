@@ -1,0 +1,48 @@
+services:
+  app:
+    build: .
+    container_name: smartclinic_app
+    ports:
+      - "8080:80"
+    volumes:
+      - ./:/var/www/html
+    depends_on:
+      - db
+    networks:
+      - smartclinic_net
+
+  db:
+    image: mysql:8.0
+    container_name: smartclinic_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: smartclinic_db
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./docs/smartclinic_1p.sql:/docker-entrypoint-initdb.d/smartclinic_1p.sql
+    networks:
+      - smartclinic_net
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: smartclinic_phpmyadmin
+    restart: always
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: db
+      PMA_USER: root
+      PMA_PASSWORD: root
+    depends_on:
+      - db
+    networks:
+      - smartclinic_net
+
+networks:
+  smartclinic_net:
+
+volumes:
+  db_data:

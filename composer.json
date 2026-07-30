@@ -1,5 +1,8 @@
 {
     "autoload": {
       "psr-4": {"":"src/"}
+    },
+    "require": {
+        "phpmailer/phpmailer": "^7.1"
     }
 }
