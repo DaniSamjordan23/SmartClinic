@@ -11,6 +11,17 @@
         </button>
         {{endif showCrudActions}}
     </div>
+    {{if success}}
+<div style="background:#DCFCE7; border:1px solid #86EFAC; border-radius:12px; padding:1rem; margin-bottom:1.5rem; color:#166534;">
+    {{success}}
+</div>
+{{endif success}}
+
+{{if error}}
+<div style="background:#FEE2E2; border:1px solid #FCA5A5; border-radius:12px; padding:1rem; margin-bottom:1.5rem; color:#991B1B;">
+    {{error}}
+</div>
+{{endif error}}
 
     <div class="list-toolbar">
         <form method="GET" action="index.php" class="toolbar-form">
