@@ -10,6 +10,7 @@ if (!isset($_GET['page']) || trim($_GET['page']) === '') {
 // Router MVC: si viene page=..., ejecuta el controlador
 if (isset($_GET['page']) && trim($_GET['page']) !== '') {
     require __DIR__ . '/vendor/autoload.php';
+    require __DIR__ . '/polyfills.php';
 
     try {
         Utilities\Site::configure();
