@@ -479,19 +479,17 @@ class Login extends \Controllers\PublicController
                 );
 
                 /*
-                 * Desde el tercer bloqueo se genera
-                 * una alerta para el administrador.
+                 * Cada vez que el sistema aplica un bloqueo,
+                 * se genera una alerta visible para el administrador.
                  */
-                if ($record["blockCount"] >= 3) {
-                    $this->notifyAdministrator(
-                        $ip,
-                        $email,
-                        $record["blockCount"],
-                        "Bloqueo temporal de "
-                        . $blockMinutes
-                        . " minutos"
-                    );
-                }
+                $this->notifyAdministrator(
+                    $ip,
+                    $email,
+                    $record["blockCount"],
+                    "Bloqueo temporal de "
+                    . $blockMinutes
+                    . " minutos"
+                );
             }
         }
 
@@ -573,11 +571,18 @@ class Login extends \Controllers\PublicController
          * aparezca en la pantalla del administrador.
          */
         try {
-            \Dao\Security\LoginAlertas::insertAlert(
-                $ip,
-                $safeEmail,
-                $blockCount,
-                $action
+            $alertKey = "bloqueo-login-"
+                . sha1($ip . "|" . strtolower($safeEmail) . "|" . $blockCount . "|" . $action);
+
+            \Dao\Security\GeneralAlertas::insertAlert(
+                "SEGURIDAD",
+                "Usuario bloqueado por intentos fallidos",
+                "La cuenta " . $safeEmail
+                    . " fue bloqueada después de varios intentos fallidos. "
+                    . "Bloqueo acumulado: " . $blockCount
+                    . ". Acción aplicada: " . $action
+                    . ". IP: " . $ip . ".",
+                $alertKey
             );
         } catch (\Throwable $error) {
             error_log(

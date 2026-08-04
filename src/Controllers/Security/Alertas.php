@@ -3,7 +3,7 @@
 namespace Controllers\Security;
 
 use Controllers\PrivateController;
-use Dao\Security\LoginAlertas;
+use Dao\Security\GeneralAlertas;
 use Utilities\Security;
 use Views\Renderer;
 
@@ -13,78 +13,46 @@ class Alertas extends PrivateController
 
     public function run(): void
     {
-        /*
-         * Solo los usuarios que pertenecen al rol
-         * Administrador pueden entrar.
-         */
-        if (!Security::isInRol(
-            Security::getUserId(),
-            1
-        )) {
+        if (!Security::isInRol(Security::getUserId(), 1)) {
             throw new \Controllers\PrivateNoAuthException();
         }
 
-        /*
-         * Procesa las acciones de los botones.
-         */
         $action = $_GET["action"] ?? "";
-        $alertaId = intval(
-            $_GET["id"] ?? 0
-        );
+        $alertId = intval($_GET["id"] ?? 0);
 
-        if (
-            $action === "review"
-            && $alertaId > 0
-        ) {
-            LoginAlertas::markAsReviewed(
-                $alertaId
-            );
+        if ($alertId > 0 && in_array($action, ["review", "delete"], true)) {
+            if ($action === "review") {
+                GeneralAlertas::markAsReviewed($alertId);
+            } else {
+                GeneralAlertas::deleteAlert($alertId);
+            }
 
-            \Utilities\Site::redirectTo(
-                "index.php?page=Security_Alertas"
-            );
-
+            \Utilities\Site::redirectTo("index.php?page=Security_Alertas");
             return;
         }
 
-        if (
-            $action === "delete"
-            && $alertaId > 0
-        ) {
-            LoginAlertas::deleteAlert(
-                $alertaId
-            );
+        // Las citas se revisan al abrir la pantalla. No requiere pagos ni tareas programadas.
+        GeneralAlertas::generateAppointmentAlerts();
 
-            \Utilities\Site::redirectTo(
-                "index.php?page=Security_Alertas"
-            );
-
-            return;
-        }
-
-        $alerts = LoginAlertas::getAllAlerts();
+        $alerts = GeneralAlertas::getAllAlerts();
+        $newCount = 0;
 
         foreach ($alerts as &$alert) {
-            $alert["estadoTexto"] =
-                $alert["alertaEstado"] === "REV"
-                    ? "Revisada"
-                    : "Nueva";
+            $isReviewed = ($alert["alertaEstado"] ?? "NUE") === "REV";
+            $alert["estadoTexto"] = $isReviewed ? "Revisada" : "Nueva";
+            $alert["estadoClase"] = $isReviewed ? "badge-revisada" : "badge-nueva";
+            $alert["tipoClase"] = "tipo-" . strtolower($alert["alertaTipo"] ?? "SISTEMA");
 
-            $alert["estadoClase"] =
-                $alert["alertaEstado"] === "REV"
-                    ? "badge-revisada"
-                    : "badge-nueva";
+            if (!$isReviewed) {
+                $newCount++;
+            }
         }
-
         unset($alert);
 
         $this->viewData["alerts"] = $alerts;
-        $this->viewData["totalAlerts"] =
-            count($alerts);
+        $this->viewData["totalAlerts"] = count($alerts);
+        $this->viewData["newAlerts"] = $newCount;
 
-        Renderer::render(
-            "security/alertas",
-            $this->viewData
-        );
+        Renderer::render("security/alertas", $this->viewData);
     }
 }

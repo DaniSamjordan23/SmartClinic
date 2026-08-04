@@ -7,6 +7,7 @@ use Views\Renderer;
 use Dao\Security\Users as DaoUsers;
 use Dao\Security\Security as DaoSecurity;
 use Dao\Security\Roles as DaoRoles;
+use Dao\Security\GeneralAlertas;
 use Utilities\Site;
 use Utilities\Validators;
 
@@ -137,8 +138,11 @@ class User extends PrivateController
             $this->user["useremail"] = \Utilities\Validators::sanitizeEmail($_POST["useremail"] ?? "");
         }
 
-        // Estado y Tipo: si se edita a si mismo, conservar los de la BD
-        if ($this->isEditingSelf() && $this->mode === "UPD") {
+        // En eliminar, los selects están deshabilitados y no se envían por POST.
+        // Se conservan el estado y el rol que ya fueron cargados desde la BD.
+        if ($this->mode === "DEL") {
+            // No modificar los datos del usuario antes de eliminarlo.
+        } elseif ($this->isEditingSelf() && $this->mode === "UPD") {
             $currentData = DaoUsers::getUserById($this->user["usercod"]);
             $this->user["userest"] = $currentData["userest"];
             $this->user["usertipo"] = $currentData["usertipo"];
@@ -166,7 +170,7 @@ class User extends PrivateController
             $errors["userpswd_error"] = "Password requerido";
         if (!in_array($this->user["userest"], ["ACT", "INA"]))
             $errors["userest_error"] = "Estado inválido";
-        if (!$this->isEditingSelf() || $this->mode !== "UPD") {
+        if ($this->mode !== "DEL" && (!$this->isEditingSelf() || $this->mode !== "UPD")) {
             if (intval($this->user["rolId"] ?? 0) <= 0 || $this->user["usertipo"] === "") {
                 $errors["usertipo_error"] = "Seleccione un rol válido";
             }
@@ -204,6 +208,12 @@ class User extends PrivateController
                     $this->user["usertipo"]
                 );
                 $this->assignRole(intval($newId), intval($this->user["rolId"]));
+                GeneralAlertas::insertAlert(
+                    "USUARIO",
+                    "Usuario creado",
+                    "Se creó la cuenta " . $this->user["username"] . " (" . $this->user["useremail"] . ").",
+                    "usuario-creado-" . intval($newId)
+                );
                 Site::redirectToWithMsg("index.php?page=Security_Users", "Usuario creado correctamente");
                 break;
 
@@ -224,12 +234,27 @@ class User extends PrivateController
                 if (!$this->isEditingSelf()) {
                     $this->assignRole($this->user["usercod"], intval($this->user["rolId"]));
                 }
+                GeneralAlertas::insertAlert(
+                    "USUARIO",
+                    "Usuario actualizado",
+                    "Se actualizaron los datos de la cuenta " . $this->user["username"] . ".",
+                    "usuario-actualizado-" . intval($this->user["usercod"]) . "-" . date("YmdHis")
+                );
                 Site::redirectToWithMsg("index.php?page=Security_Users", "Usuario actualizado correctamente");
                 break;
 
             case "DEL":
-                \Dao\Security\Security::removeAllRolesFromUser($this->user["usercod"]);
-                DaoUsers::deleteUser($this->user["usercod"]);
+                $deletedName = $this->user["username"];
+                $deletedEmail = $this->user["useremail"];
+                $deletedId = intval($this->user["usercod"]);
+                \Dao\Security\Security::removeAllRolesFromUser($deletedId);
+                DaoUsers::deleteUser($deletedId);
+                GeneralAlertas::insertAlert(
+                    "USUARIO",
+                    "Usuario eliminado",
+                    "Se eliminó la cuenta " . $deletedName . " (" . $deletedEmail . ").",
+                    "usuario-eliminado-" . $deletedId . "-" . date("YmdHis")
+                );
                 Site::redirectToWithMsg("index.php?page=Security_Users", "Usuario eliminado correctamente");
                 break;
         }

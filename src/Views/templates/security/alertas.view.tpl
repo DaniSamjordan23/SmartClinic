@@ -3,167 +3,161 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 1.5rem;
-    gap: 1rem;
+    gap: 16px;
+    margin-bottom: 14px;
     flex-wrap: wrap;
   }
 
   .alertas-header h2 {
-    color: var(--cedro);
-    font-size: 1.8rem;
-    font-weight: 800;
     margin: 0;
+    color: #243746;
+  }
+
+  .contadores {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
   }
 
   .contador-alertas {
-    background: #fdecea;
-    color: #c0392b;
-    border: 1px solid #e6b8b3;
-    padding: 0.55rem 1rem;
-    border-radius: 999px;
-    font-weight: 700;
+    background: #eef4f7;
+    border: 1px solid #d4e1e7;
+    border-radius: 18px;
+    padding: 7px 13px;
+    font-weight: 600;
+    color: #31566a;
+  }
+
+  .contador-nuevas {
+    background: #fff5d9;
+    border-color: #f0d994;
+    color: #7d5b00;
   }
 
   .alerta-explicacion {
-    background: #fff8e8;
-    border-left: 5px solid #d69e2e;
-    color: #664d03;
-    padding: 1rem 1.2rem;
-    border-radius: 10px;
-    margin-bottom: 1.5rem;
+    background: #f7fbfc;
+    border-left: 4px solid #3b7d8f;
+    padding: 13px 16px;
+    margin-bottom: 18px;
     line-height: 1.5;
+    color: #40545f;
   }
 
   .tabla-wrapper {
-    background: #fff;
-    border-radius: 16px;
-    box-shadow: 0 2px 12px rgba(92, 64, 51, 0.08);
+    width: 100%;
     overflow-x: auto;
+    border: 1px solid #dce5e9;
+    border-radius: 8px;
   }
 
-  .tabla-wrapper table {
+  table {
     width: 100%;
     border-collapse: collapse;
-    min-width: 950px;
+    min-width: 900px;
+    background: #fff;
   }
 
-  .tabla-wrapper thead {
-    background: var(--cedro);
-    color: #fff;
-  }
-
-  .tabla-wrapper th {
-    padding: 1rem;
+  th, td {
+    padding: 12px 11px;
+    border-bottom: 1px solid #e8edef;
     text-align: left;
-    font-size: 0.9rem;
+    vertical-align: top;
   }
 
-  .tabla-wrapper td {
-    padding: 0.9rem 1rem;
-    border-bottom: 1px solid #eee8e3;
-    vertical-align: middle;
-    font-size: 0.92rem;
+  th {
+    background: #eef4f6;
+    color: #2f4b59;
+    font-size: .92rem;
   }
 
-  .tabla-wrapper tbody tr:hover {
-    background: #faf7f4;
-  }
-
-  .badge-nueva {
-    display: inline-block;
-    background: #fdecea;
-    color: #c0392b;
-    padding: 4px 11px;
-    border-radius: 999px;
-    font-size: 0.8rem;
-    font-weight: 800;
-  }
-
+  .tipo-alerta,
+  .badge-nueva,
   .badge-revisada {
     display: inline-block;
-    background: #e6f4ea;
-    color: #26743a;
-    padding: 4px 11px;
-    border-radius: 999px;
-    font-size: 0.8rem;
-    font-weight: 800;
+    border-radius: 14px;
+    padding: 4px 9px;
+    font-size: .78rem;
+    font-weight: 700;
+    white-space: nowrap;
   }
 
-  .numero-bloqueos {
-    font-weight: 800;
-    color: #c0392b;
+  .tipo-alerta {
+    background: #e8f1f5;
+    color: #315a6d;
+  }
+
+  .tipo-seguridad { background: #fde9e7; color: #92372f; }
+  .tipo-cita { background: #e7f4eb; color: #2c6b3d; }
+  .tipo-vencimiento { background: #fff0dc; color: #8b5412; }
+  .tipo-usuario { background: #eee9fa; color: #57408c; }
+  .tipo-sistema { background: #e8f1f5; color: #315a6d; }
+
+  .badge-nueva { background: #fff0bf; color: #745500; }
+  .badge-revisada { background: #e4eee8; color: #316044; }
+
+  .titulo-alerta {
+    font-weight: 700;
+    color: #263d49;
+    margin-bottom: 4px;
+  }
+
+  .mensaje-alerta {
+    color: #52666f;
+    line-height: 1.4;
+    max-width: 520px;
   }
 
   .acciones-alerta {
     display: flex;
-    gap: 0.5rem;
+    gap: 7px;
     flex-wrap: wrap;
   }
 
   .btn-revisar,
   .btn-eliminar-alerta {
     display: inline-block;
-    padding: 0.42rem 0.8rem;
-    border-radius: 999px;
     text-decoration: none;
-    font-size: 0.8rem;
-    font-weight: 700;
-    transition: 0.2s;
+    border-radius: 5px;
+    padding: 6px 9px;
+    font-size: .82rem;
+    font-weight: 600;
   }
 
   .btn-revisar {
-    background: #e8f0fe;
-    color: #1a56db;
-    border: 1px solid #1a56db;
-  }
-
-  .btn-revisar:hover {
-    background: #1a56db;
-    color: #fff;
+    background: #3b7d8f;
+    color: white;
   }
 
   .btn-eliminar-alerta {
-    background: #fdecea;
-    color: #c0392b;
-    border: 1px solid #c0392b;
-  }
-
-  .btn-eliminar-alerta:hover {
-    background: #c0392b;
-    color: #fff;
+    background: #a7433c;
+    color: white;
   }
 
   .empty-state {
-    background: #fff;
-    border-radius: 16px;
-    padding: 3rem 1.5rem;
+    padding: 42px 20px;
     text-align: center;
-    box-shadow: 0 2px 12px rgba(92, 64, 51, 0.08);
+    border: 1px dashed #c9d7dd;
+    border-radius: 8px;
+    color: #60727a;
+    background: #fafcfd;
   }
 
-  .empty-state h3 {
-    color: var(--cedro);
-    margin-bottom: 0.5rem;
-  }
-
-  .empty-state p {
-    color: #777;
-    margin: 0;
-  }
+  .empty-state h3 { margin-top: 0; color: #40545f; }
 </style>
 
 <div class="alertas-header">
-  <h2>Alertas de seguridad</h2>
+  <h2>Centro de alertas</h2>
 
-  <span class="contador-alertas">
-    Total de alertas: {{totalAlerts}}
-  </span>
+  <div class="contadores">
+    <span class="contador-alertas">Total: {{totalAlerts}}</span>
+    <span class="contador-alertas contador-nuevas">Nuevas: {{newAlerts}}</span>
+  </div>
 </div>
 
 <div class="alerta-explicacion">
-  En esta pantalla se muestran los equipos que han acumulado
-  varios bloqueos por intentos fallidos de inicio de sesión.
-  Las alertas se generan desde el tercer bloqueo.
+  Aquí se reúnen las alertas de seguridad, los recordatorios de citas próximas,
+  las citas que ya pasaron y siguen pendientes, y los cambios realizados en usuarios.
+  Las citas se verifican automáticamente cada vez que se abre esta pantalla.
 </div>
 
 {{if totalAlerts}}
@@ -171,56 +165,33 @@
   <table>
     <thead>
       <tr>
-        <th>ID</th>
-        <th>Dirección IP</th>
-        <th>Correo utilizado</th>
-        <th>Bloqueos</th>
-        <th>Acción aplicada</th>
+        <th>Tipo</th>
+        <th>Alerta</th>
         <th>Fecha y hora</th>
         <th>Estado</th>
         <th>Acciones</th>
       </tr>
     </thead>
-
     <tbody>
       {{foreach alerts}}
       <tr>
-        <td>{{alertaId}}</td>
-
-        <td>{{alertaIp}}</td>
-
-        <td>{{alertaEmail}}</td>
-
         <td>
-          <span class="numero-bloqueos">
-            {{alertaBloqueos}}
-          </span>
+          <span class="tipo-alerta {{tipoClase}}">{{alertaTipo}}</span>
         </td>
-
-        <td>{{alertaAccion}}</td>
-
+        <td>
+          <div class="titulo-alerta">{{alertaTitulo}}</div>
+          <div class="mensaje-alerta">{{alertaMensaje}}</div>
+        </td>
         <td>{{alertaFecha}}</td>
-
-        <td>
-          <span class="{{estadoClase}}">
-            {{estadoTexto}}
-          </span>
-        </td>
-
+        <td><span class="{{estadoClase}}">{{estadoTexto}}</span></td>
         <td>
           <div class="acciones-alerta">
-            <a
-              class="btn-revisar"
-              href="index.php?page=Security_Alertas&action=review&id={{alertaId}}"
-            >
+            <a class="btn-revisar" href="index.php?page=Security_Alertas&action=review&id={{alertaId}}">
               Marcar revisada
             </a>
-
-            <a
-              class="btn-eliminar-alerta"
-              href="index.php?page=Security_Alertas&action=delete&id={{alertaId}}"
-              onclick="return confirm('¿Desea eliminar esta alerta?');"
-            >
+            <a class="btn-eliminar-alerta"
+               href="index.php?page=Security_Alertas&action=delete&id={{alertaId}}"
+               onclick="return confirm('¿Desea eliminar esta alerta?');">
               Eliminar
             </a>
           </div>
@@ -234,11 +205,7 @@
 
 {{ifnot totalAlerts}}
 <div class="empty-state">
-  <h3>No hay alertas de seguridad</h3>
-
-  <p>
-    Las alertas aparecerán cuando un equipo llegue
-    al tercer bloqueo de inicio de sesión.
-  </p>
+  <h3>No hay alertas pendientes</h3>
+  <p>Las nuevas alertas aparecerán automáticamente en esta pantalla.</p>
 </div>
 {{endifnot totalAlerts}}
