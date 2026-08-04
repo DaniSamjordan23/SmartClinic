@@ -50,47 +50,18 @@ class MedicosController extends PublicController
             $_GET["especialidad"] ?? ""
         );
 
-        $medicos = DaoMedicos::getAllMedicos();
-
-        if ($search !== "" || $especialidad !== "") {
-            $searchLower = strtolower($search);
-            $especialidadLower = strtolower($especialidad);
-
-            $medicos = array_filter(
-                $medicos,
-                function ($item) use ($searchLower, $especialidadLower) {
-                    $matchSearch = $searchLower === ""
-                        || strpos(
-                            strtolower($item["nombres"] ?? ""),
-                            $searchLower
-                        ) !== false
-                        || strpos(
-                            strtolower($item["apellidos"] ?? ""),
-                            $searchLower
-                        ) !== false
-                        || strpos(
-                            strtolower($item["nombre_especialidad"] ?? ""),
-                            $searchLower
-                        ) !== false
-                        || strpos(
-                            strtolower($item["num_colegiatura"] ?? ""),
-                            $searchLower
-                        ) !== false;
-
-                    $matchEspecialidad = $especialidadLower === ""
-                        || strpos(
-                            strtolower(
-                                $item["nombre_especialidad"] ?? ""
-                            ),
-                            $especialidadLower
-                        ) !== false;
-
-                    return $matchSearch && $matchEspecialidad;
-                }
-            );
+        // La opción "Todas" representa que no se aplicará
+        // ningún filtro por especialidad.
+        if (strcasecmp(trim($especialidad), "Todas") === 0) {
+            $especialidad = "";
         }
 
-        $this->viewData["medicos"] = array_values($medicos);
+        $medicos = DaoMedicos::searchMedicos(
+            $search,
+            $especialidad
+        );
+
+        $this->viewData["medicos"] = $medicos;
 
         $this->viewData["showCrudActions"] = Security::isAuthorized(
             Security::getUserId(),

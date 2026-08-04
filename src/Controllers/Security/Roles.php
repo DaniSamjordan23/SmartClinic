@@ -23,6 +23,11 @@ class Roles extends PrivateController
             // Obtener parametros de filtro y paginacion
             $partialName = \Utilities\Validators::sanitizeString($_GET["partialName"] ?? "");
             $status = \Utilities\Validators::sanitizeAlphaNum($_GET["status"] ?? "");
+
+            // "EMP" es el valor visual de la opción Todos; no es un estado real.
+            if ($status === "EMP") {
+                $status = "";
+            }
             $orderBy = $this->getOrderBy();
             $orderDescending = $this->getOrderDescending();
             $pageNum = \Utilities\Validators::sanitizeInt($_GET["pageNum"] ?? 1, 1) ?? 1;

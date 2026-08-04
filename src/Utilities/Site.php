@@ -11,28 +11,45 @@ class Site
         date_default_timezone_set(\Utilities\Context::getContextByKey("TIMEZONE"));
         \Utilities\Context::setContext('CURRENT_YEAR', date("Y"));
     }
+
+
+
     public static function getPageRequest()
-    {
-        $pageRequest = Context::getContextByKey("PUBLIC_DEFAULT_CONTROLLER");
-        if (\Utilities\Security::isLogged()) {
-            $pageRequest = Context::getContextByKey("PRIVATE_DEFAULT_CONTROLLER");
-        }
-        if (isset($_GET["page"])) {
-            $pageRequest = str_replace(array("_", "-", "."), "\\", $_GET["page"]);
-            $parts = explode("\\", $pageRequest);
-            $parts = array_map(function ($part) {
-                return ucfirst(strtolower(trim($part)));
-            }, $parts);
-            $pageRequest = implode("\\", $parts);
-        }
-        if ($pageRequest === 'Home') {
-            $pageRequest = 'HomeController';
-        }
-        Context::setArrayToContext($_GET);
-        Context::setContext("request_uri", $_SERVER["REQUEST_URI"]);
-        return "Controllers\\" . $pageRequest;
-        //  \\Controllers\\rpts\\reportusers 
+{
+    $pageRequest = Context::getContextByKey("PUBLIC_DEFAULT_CONTROLLER");
+
+    if (\Utilities\Security::isLogged()) {
+        $pageRequest = Context::getContextByKey("PRIVATE_DEFAULT_CONTROLLER");
     }
+
+    if (isset($_GET["page"])) {
+        $pageRequest = str_replace(
+            array("_", "-", "."),
+            "\\",
+            $_GET["page"]
+        );
+
+        $parts = explode("\\", $pageRequest);
+
+        $parts = array_map(function ($part) {
+            return ucfirst(trim($part));
+        }, $parts);
+
+        $pageRequest = implode("\\", $parts);
+    }
+
+    if ($pageRequest === 'Home') {
+        $pageRequest = 'HomeController';
+    }
+
+    Context::setArrayToContext($_GET);
+    Context::setContext("request_uri", $_SERVER["REQUEST_URI"]);
+
+    return "Controllers\\" . $pageRequest;
+}
+
+
+
     public static function redirectTo($url)
     {
         if (Context::getContextByKey("USE_URLREWRITE") == "1") {

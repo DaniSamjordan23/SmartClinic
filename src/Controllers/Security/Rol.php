@@ -58,7 +58,7 @@ class Rol extends PrivateController
     private function getData(): void
     {
         // Carga datos de rol segaUn modo de operacion
-        $this->mode = \Utilities\Validators::sanitizeAlphaNum($_GET["mode"] ?? "NOF");
+        $this->mode = \Utilities\Validators::sanitizeAlphaNum($_GET["mode"] ?? $_POST["mode"] ?? "NOF");
 
         if (!isset($this->modeDescriptions[$this->mode])) {
             throw new \Exception("Modo inválido");
@@ -68,7 +68,7 @@ class Rol extends PrivateController
         $this->showCommitBtn = $this->mode !== "DSP";
 
         if ($this->mode !== "INS") {
-            $id = \Utilities\Validators::sanitizeAlphaNum($_GET["id"] ?? "");
+            $id = \Utilities\Validators::sanitizeString($_GET["id"] ?? $_POST["rolescod_original"] ?? "");
             if ($id === "") {
                 throw new \Exception("ID de rol inválido");
             }
@@ -140,8 +140,19 @@ class Rol extends PrivateController
                 break;
 
             case "DEL":
-                DaoRoles::deleteRole($this->rol["rolescod"]);
-                Site::redirectToWithMsg("index.php?page=Security_Roles", "Rol eliminado correctamente");
+                $resultado = DaoRoles::deleteRole($this->rol["rolescod"]);
+
+                if ($resultado === "deactivated") {
+                    Site::redirectToWithMsg(
+                        "index.php?page=Security_Roles",
+                        "El rol no se eliminó porque está en uso. Se cambió a estado Inactivo correctamente."
+                    );
+                } else {
+                    Site::redirectToWithMsg(
+                        "index.php?page=Security_Roles",
+                        "Rol eliminado correctamente"
+                    );
+                }
                 break;
         }
     }

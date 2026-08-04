@@ -469,6 +469,42 @@ class Security extends \Dao\Table
      * Asigna un rol a un usuario
      * Si ya existe el registro lo reactiva; si no, inserta uno nuevo
      */
+    /**
+     * Obtiene el ID real del rol asociado al tipo de usuario.
+     * No usa IDs fijos porque pueden cambiar entre la base local y producción.
+     */
+    // =============================
+    // GETROLEIDBYUSERTYPE
+    // =============================
+    static public function getRoleIdByUserType(string $userType): ?int
+    {
+        $roleNames = [
+            "ADM" => ["Administrador", "Admin"],
+            "NOR" => ["Normal", "Recepción", "Recepcion", "Usuario"],
+            "CON" => ["Contador", "Consultor", "Consulta"]
+        ];
+
+        if (!isset($roleNames[$userType])) {
+            return null;
+        }
+
+        foreach ($roleNames[$userType] as $roleName) {
+            $sql = "SELECT rolId
+                    FROM roles
+                    WHERE LOWER(TRIM(rolNombre)) = LOWER(TRIM(:rolNombre))
+                      AND rolStatus = 'ACT'
+                    LIMIT 1";
+
+            $role = self::obtenerUnRegistro($sql, ["rolNombre" => $roleName]);
+
+            if ($role && isset($role["rolId"])) {
+                return intval($role["rolId"]);
+            }
+        }
+
+        return null;
+    }
+
     // =============================
     // ASSIGNROLTOUSER
     // =============================

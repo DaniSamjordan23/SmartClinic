@@ -21,9 +21,9 @@
             <div>
                 <label style="display:block;margin-bottom:8px;font-weight:600;color:#0f172a;">Especialidad</label>
                 <select name="especialidad_id" required style="width:100%;padding:12px;border:1px solid #C7C7CC;border-radius:10px;">
-                    {{foreach especialidades}}
-                        <option value="{{id}}" {{if selected}}selected{{endif}}>{{nombre_especialidad}}</option>
-                    {{endfor especialidades}}
+                    {{foreach ~especialidades}}
+                        <option value="{{id}}" {{if selected}}selected{{endif selected}}>{{nombre_especialidad}}</option>
+                    {{endfor ~especialidades}}
                 </select>
             </div>
 

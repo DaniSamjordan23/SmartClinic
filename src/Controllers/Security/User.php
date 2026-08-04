@@ -6,6 +6,7 @@ use Controllers\PrivateController;
 use Views\Renderer;
 use Dao\Security\Users as DaoUsers;
 use Dao\Security\Security as DaoSecurity;
+use Dao\Security\Roles as DaoRoles;
 use Utilities\Site;
 use Utilities\Validators;
 
@@ -36,7 +37,8 @@ class User extends PrivateController
         "userest" => "ACT",
         "useractcod" => "",
         "userpswdchg" => "",
-        "usertipo" => "NOR"
+        "usertipo" => "NOR",
+        "rolId" => 0
     ];
 
     // =============================
@@ -87,7 +89,8 @@ class User extends PrivateController
                 "userest" => "ACT",
                 "useractcod" => "",
                 "userpswdchg" => "",
-                "usertipo" => "NOR"
+                "usertipo" => "NOR",
+                "rolId" => 0
             ];
         } else {
             $id = \Utilities\Validators::sanitizeId($_GET["id"] ?? 0);
@@ -141,7 +144,14 @@ class User extends PrivateController
             $this->user["usertipo"] = $currentData["usertipo"];
         } else {
             $this->user["userest"] = \Utilities\Validators::sanitizeAlphaNum($_POST["userest"] ?? "ACT");
-            $this->user["usertipo"] = \Utilities\Validators::sanitizeAlphaNum($_POST["usertipo"] ?? "NOR");
+            $this->user["rolId"] = \Utilities\Validators::sanitizeInt($_POST["rolId"] ?? 0) ?? 0;
+
+            $selectedRole = DaoRoles::getRoleByNumericId(intval($this->user["rolId"]));
+            if ($selectedRole && strtoupper(trim($selectedRole["rolStatus"] ?? "")) === "ACT") {
+                $this->user["usertipo"] = $this->buildUserTypeCode($selectedRole["rolNombre"] ?? "");
+            } else {
+                $this->user["usertipo"] = "";
+            }
         }
 
         if ($this->mode === "INS") {
@@ -156,8 +166,11 @@ class User extends PrivateController
             $errors["userpswd_error"] = "Password requerido";
         if (!in_array($this->user["userest"], ["ACT", "INA"]))
             $errors["userest_error"] = "Estado inválido";
-        if (!in_array($this->user["usertipo"], ["NOR", "ADM", "CON"]))
-            $errors["usertipo_error"] = "Tipo inválido";
+        if (!$this->isEditingSelf() || $this->mode !== "UPD") {
+            if (intval($this->user["rolId"] ?? 0) <= 0 || $this->user["usertipo"] === "") {
+                $errors["usertipo_error"] = "Seleccione un rol válido";
+            }
+        }
 
         if (count($errors) > 0) {
             foreach ($errors as $k => $v) {
@@ -190,7 +203,7 @@ class User extends PrivateController
                     $now,  // userpswdchg should be datetime, not password hash
                     $this->user["usertipo"]
                 );
-                $this->assignRole(intval($newId), $this->user["usertipo"]);
+                $this->assignRole(intval($newId), intval($this->user["rolId"]));
                 Site::redirectToWithMsg("index.php?page=Security_Users", "Usuario creado correctamente");
                 break;
 
@@ -209,7 +222,7 @@ class User extends PrivateController
                     $this->user["usertipo"]
                 );
                 if (!$this->isEditingSelf()) {
-                    $this->assignRole($this->user["usercod"], $this->user["usertipo"]);
+                    $this->assignRole($this->user["usercod"], intval($this->user["rolId"]));
                 }
                 Site::redirectToWithMsg("index.php?page=Security_Users", "Usuario actualizado correctamente");
                 break;
@@ -237,19 +250,42 @@ class User extends PrivateController
     // =============================
     // ASSIGNROLE
     // =============================
-    private function assignRole(int $usercod, string $usertipo): void
+    private function assignRole(int $usercod, int $rolId): void
     {
-        \Dao\Security\Security::removeAllRolesFromUser($usercod);
+        $role = DaoRoles::getRoleByNumericId($rolId);
 
-        $rolMap = [
-            "ADM" => 1,
-            "NOR" => 2,
-            "CON" => 3
+        if (!$role || strtoupper(trim($role["rolStatus"] ?? "")) !== "ACT") {
+            throw new \Exception("Seleccione un rol activo y válido");
+        }
+
+        DaoSecurity::removeAllRolesFromUser($usercod);
+        DaoSecurity::assignRolToUser($usercod, $rolId);
+    }
+
+    // =============================
+    // BUILDUSERTYPECODE
+    // =============================
+    private function buildUserTypeCode(string $roleName): string
+    {
+        $normalized = strtoupper(trim($roleName));
+        $known = [
+            "ADMINISTRADOR" => "ADM",
+            "ADMIN" => "ADM",
+            "NORMAL" => "NOR",
+            "RECEPCION" => "NOR",
+            "RECEPCIÓN" => "NOR",
+            "USUARIO" => "NOR",
+            "CONSULTOR" => "CON",
+            "CONSULTA" => "CON",
+            "CONTADOR" => "CON"
         ];
 
-        if (isset($rolMap[$usertipo])) {
-            \Dao\Security\Security::assignRolToUser($usercod, $rolMap[$usertipo]);
+        if (isset($known[$normalized])) {
+            return $known[$normalized];
         }
+
+        $code = preg_replace('/[^A-Z0-9]/', '', $normalized);
+        return substr(str_pad($code, 3, "X"), 0, 3);
     }
 
     // =============================
@@ -282,12 +318,17 @@ class User extends PrivateController
         $this->viewData["show_commit"]         = ($this->mode !== "DSP");
         $this->viewData["warn_self"]           = $isSelf;
 
-        // Flags de opciones seleccionadas en selects
+        // Estado seleccionado y catálogo dinámico de roles activos.
         $this->viewData["est_ACT"] = ($this->user["userest"] ?? "ACT") === "ACT";
         $this->viewData["est_INA"] = ($this->user["userest"] ?? "ACT") === "INA";
-        $this->viewData["tipo_NOR"] = ($this->user["usertipo"] ?? "NOR") === "NOR";
-        $this->viewData["tipo_ADM"] = ($this->user["usertipo"] ?? "NOR") === "ADM";
-        $this->viewData["tipo_CON"] = ($this->user["usertipo"] ?? "NOR") === "CON";
+
+        $selectedRoleId = intval($this->user["rolId"] ?? 0);
+        $roles = DaoRoles::getActiveRoles();
+        foreach ($roles as &$role) {
+            $role["selected"] = intval($role["rolId"]) === $selectedRoleId;
+        }
+        unset($role);
+        $this->viewData["roles"] = $roles;
 
         // Mensajes de error
         $this->viewData["errorNombre"]  = $this->user["username_error"] ?? "";

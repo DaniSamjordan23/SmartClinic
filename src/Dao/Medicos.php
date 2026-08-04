@@ -22,6 +22,65 @@ class Medicos extends Table
         return parent::obtenerRegistros($sql, []);
     }
 
+
+    /**
+     * Busca médicos por nombre, apellido, nombre completo,
+     * número de colegiatura y especialidad.
+     * Ambos filtros pueden utilizarse al mismo tiempo.
+     */
+    public static function searchMedicos(
+        string $search = "",
+        string $especialidad = ""
+    ): array {
+        $sql = "
+            SELECT
+                m.*,
+                e.nombre_especialidad
+            FROM medico m
+            JOIN especialidad e
+                ON m.especialidad_id = e.id
+            WHERE 1 = 1
+        ";
+
+        $params = [];
+
+        $search = trim($search);
+        $especialidad = trim($especialidad);
+
+        if ($search !== "") {
+            $sql .= "
+                AND (
+                    m.nombres LIKE :search_nombres
+                    OR m.apellidos LIKE :search_apellidos
+                    OR CONCAT(m.nombres, ' ', m.apellidos) LIKE :search_completo
+                    OR m.num_colegiatura LIKE :search_colegiatura
+                )
+            ";
+
+            $searchValue = "%" . $search . "%";
+
+            $params["search_nombres"] = $searchValue;
+            $params["search_apellidos"] = $searchValue;
+            $params["search_completo"] = $searchValue;
+            $params["search_colegiatura"] = $searchValue;
+        }
+
+        if (
+            $especialidad !== ""
+            && strcasecmp($especialidad, "Todas") !== 0
+        ) {
+            $sql .= "
+                AND e.nombre_especialidad = :especialidad
+            ";
+
+            $params["especialidad"] = $especialidad;
+        }
+
+        $sql .= " ORDER BY m.id DESC";
+
+        return parent::obtenerRegistros($sql, $params);
+    }
+
     /**
      * Obtiene un médico por su ID.
      */

@@ -74,17 +74,15 @@
     <div class="form-field">
       <label>Tipo</label>
       {{if selects_locked}}
-      <select name="usertipo" class="form-select" disabled>
+      <select name="rolId" class="form-select" disabled>
       {{endif selects_locked}}
       {{ifnot selects_locked}}
-      <select name="usertipo" class="form-select">
+      <select name="rolId" class="form-select">
       {{endifnot selects_locked}}
-        {{if tipo_NOR}}<option value="NOR" selected>Normal</option>{{endif tipo_NOR}}
-        {{ifnot tipo_NOR}}<option value="NOR">Normal</option>{{endifnot tipo_NOR}}
-        {{if tipo_ADM}}<option value="ADM" selected>Administrador</option>{{endif tipo_ADM}}
-        {{ifnot tipo_ADM}}<option value="ADM">Administrador</option>{{endifnot tipo_ADM}}
-        {{if tipo_CON}}<option value="CON" selected>Consultor</option>{{endif tipo_CON}}
-        {{ifnot tipo_CON}}<option value="CON">Consultor</option>{{endifnot tipo_CON}}
+        <option value="0">-- Seleccione un rol --</option>
+        {{foreach roles}}
+        <option value="{{rolId}}" {{if selected}}selected{{endif selected}}>{{rolNombre}}</option>
+        {{endfor roles}}
       </select>
       {{if errorTipo}}<div class="error">{{errorTipo}}</div>{{endif errorTipo}}
       {{if warn_self}}<div class="self-note">&#9888; No puedes cambiar tu propio tipo</div>{{endif warn_self}}

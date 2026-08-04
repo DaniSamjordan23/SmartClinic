@@ -19,9 +19,9 @@
 <div class="form-card">
   <h2>{{FormTitle}}</h2>
 
-  <form method="post" action="index.php?page=Security_Rol">
+  <form method="post" action="index.php?page=Security_Rol&mode={{mode}}&id={{rolescod_original}}">
+    <input type="hidden" name="mode" value="{{mode}}">
     <input type="hidden" name="rolescod_original" value="{{rolescod_original}}">
-    <input type="hidden" name="rolescod" value="{{rolescod}}">
 
     <div class="form-field">
       <label>Código</label>

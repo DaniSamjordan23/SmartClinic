@@ -13,14 +13,13 @@ class Users extends Table
     public static function getAllUsers(): array
     {
         // Lista usuarios con rol efectivo para el panel
-        $sql = "SELECT 
+        $sql = "SELECT
                     u.usercod,
                     u.username,
                     u.useremail,
                     u.userest,
-                    CASE WHEN ru.rolId = 1 THEN 'ADM' ELSE u.usertipo END AS usertipo
+                    u.usertipo
                 FROM usuario u
-                LEFT JOIN roles_usuarios ru ON ru.usuarioId = u.usercod AND ru.ruStatus = 'ACT'
                 ORDER BY u.username ASC";
         return self::obtenerRegistros($sql, []);
     }
@@ -31,15 +30,23 @@ class Users extends Table
     public static function getUserById(int $usercod): array|false
     {
         // Consulta un usuario por ID con su rol efectivo
-        $sql = "SELECT 
+        $sql = "SELECT
                     u.usercod,
                     u.username,
                     u.useremail,
                     u.userest,
-                    CASE WHEN ru.rolId = 1 THEN 'ADM' ELSE u.usertipo END AS usertipo
+                    u.usertipo,
+                    ru.rolId,
+                    r.rolNombre
                 FROM usuario u
-                LEFT JOIN roles_usuarios ru ON ru.usuarioId = u.usercod AND ru.ruStatus = 'ACT'
-                WHERE u.usercod = :usercod";
+                LEFT JOIN roles_usuarios ru
+                    ON ru.usuarioId = u.usercod
+                   AND ru.ruStatus = 'ACT'
+                LEFT JOIN roles r
+                    ON r.rolId = ru.rolId
+                WHERE u.usercod = :usercod
+                ORDER BY ru.rolUsuarioId DESC
+                LIMIT 1";
         $params = ["usercod" => $usercod];
         return self::obtenerUnRegistro($sql, $params);
     }
@@ -137,14 +144,13 @@ class Users extends Table
     public static function searchUsers(string $partialName = "", string $status = "", string $usertipo = ""): array
     {
         // Ejecuta busqueda dinaemica por nombre, estado y tipo
-        $sql = "SELECT 
+        $sql = "SELECT
                     u.usercod,
                     u.username,
                     u.useremail,
                     u.userest,
-                    CASE WHEN ru.rolId = 1 THEN 'ADM' ELSE u.usertipo END AS usertipo
+                    u.usertipo
                 FROM usuario u
-                LEFT JOIN roles_usuarios ru ON ru.usuarioId = u.usercod AND ru.ruStatus = 'ACT'
                 WHERE 1=1 ";
         $params = [];
 
@@ -159,7 +165,7 @@ class Users extends Table
         }
 
         if (in_array($usertipo, ["NOR", "ADM", "CON"])) {
-            $sql .= " AND (CASE WHEN ru.rolId = 1 THEN 'ADM' ELSE u.usertipo END) = :usertipo";
+            $sql .= " AND u.usertipo = :usertipo";
             $params["usertipo"] = $usertipo;
         }
 
